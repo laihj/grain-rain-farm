@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4e8">
+  <title>谷雨农场</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="birthday.js" defer></script>
+  <script src="crops.js" defer></script>
+  <script src="farmer.js" defer></script>
+  <script src="game.js" defer></script>
+  <script src="chat.js" defer></script>
+  <script src="social.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="谷雨农场首页">
+        <span class="brand-icon" data-art="sprout"></span>
+        <span><strong>谷雨农场</strong><small>GRAIN &amp; RAIN</small></span>
+      </a>
+      <div class="resources" aria-label="农场状态">
+        <span class="resource"><span data-art="coin"></span><b id="coins">120</b><span>金币</span></span>
+        <span class="resource"><span data-art="bolt"></span><b id="energy">20 / 20</b><span>体力</span></span>
+      </div>
+      <nav class="nav" aria-label="农场设施">
+        <button type="button" class="nav-button" id="open-social"><span data-art="friends"></span>好友</button>
+        <button type="button" class="nav-button" data-open="market"><span data-art="shop"></span>集市</button>
+        <button type="button" class="nav-button" data-open="barn"><span data-art="crate"></span>仓库</button>
+      </nav>
+    </div>
+  </header>
+  <main class="layout">
+    <dialog id="tutorial" class="tutorial" aria-labelledby="tutorial-title">
+      <h2 id="tutorial-title">欢迎来到谷雨农场！</h2>
+      <p id="tutorial-text"></p>
+      <div class="tutorial-actions"><button type="button" id="tutorial-skip" class="social-link">跳过引导</button><button type="button" id="tutorial-next" class="transaction">下一步</button></div>
+    </dialog>
+    <div class="page-heading">
+      <div>
+        <h1 id="location-title">我的农场</h1>
+        <p id="walk-help" class="walk-help">方向键 / WASD 移动，靠近后按 <kbd>E</kbd> 操作。也可点地图移动，或点目标走过去操作。</p>
+      </div>
+      <div class="heading-actions">
+        <button type="button" class="nav-button chat-toggle" aria-controls="farm-chat" aria-expanded="false">聊天</button>
+        <div class="date-card" id="date-card">
+          <span data-art="sun" id="weather-icon"></span><span id="date">春季 · 第 1 天</span><span id="clock">06:00</span><span id="weather-label">晴天</span>
+        </div>
+      </div>
+    </div>
+    <form class="chat-form" id="farm-chat" hidden>
+      <input name="message" type="text" maxlength="140" aria-label="聊天内容" placeholder="说点什么…" autocomplete="off" required>
+      <button type="submit" class="transaction">发送</button>
+      <p class="chat-status" role="status"></p>
+    </form>
+    <section class="birthday-letter" id="birthday-letter" aria-labelledby="birthday-title" hidden>
+      <span data-art="gift"></span>
+      <div>
+        <h2 id="birthday-title">谷雨农场生日</h2>
+        <p id="birthday-note" role="status"></p>
+      </div>
+    </section>
+    <section class="farm" id="outdoor-scene" aria-label="农田和工具">
+      <div class="map" id="outdoor-map" role="region" aria-label="可行走的农场地图" aria-describedby="walk-help" tabindex="0">
+        <div class="map-label"><span></span> 农田</div>
+        <div class="plots" id="plots" role="group" aria-label="12 块农田"></div>
+        <button type="button" class="home-door" id="home-entry" aria-label="进入左上角的小屋">
+          <span data-art="door"></span>小屋
+        </button>
+        <button type="button" class="school-entry" data-open="school" aria-label="走出农场前往学校">🚪 去学校</button>
+        <button type="button" class="room-shop" data-open="shop" aria-label="打开小铺出售料理"><span data-art="coin"></span><span class="room-sign">小铺</span></button>
+        <button type="button" class="pasture-gate" data-open="pasture" aria-label="进入牧场">
+          <span class="pasture-animals" aria-hidden="true"><span data-art="cow"></span><span data-art="hen"></span></span>
+          <span class="pasture-sign">牧场</span>
+        </button>
+        <button type="button" class="pet-house" id="pet-house" data-open="pet" aria-label="进入宠物屋">
+          <span data-art="kennel"></span><span>宠物屋</span>
+        </button>
+        <button type="button" class="mine-entry" id="mine-entry" aria-label="进入右上角的矿洞"><span data-art="rock"></span>矿洞</button>
+        <button type="button" class="forest-entry" data-open="forest" aria-label="进入森林寻找宠物">🌲森林</button>
+        <button type="button" class="snowmountain-entry" data-open="snowmountain" aria-label="进入雪山寻找宠物">❄️雪山</button>
+        <button type="button" class="snow-play" id="snow-play" hidden>⛄ 玩雪</button>
+        <button type="button" class="snowball" id="snowball" hidden>❄️ 打雪仗</button>
+        <button type="button" class="message-board" data-open="board" aria-label="打开留言板">📝留言板</button>
+        <div class="playground" aria-label="农场游乐区" hidden>
+          <button type="button" id="slide" aria-label="玩滑滑梯">🛝</button>
+          <button type="button" id="seesaw" aria-label="玩翘翘板">⚖️</button>
+          <button type="button" id="fly-chair" aria-label="玩旋转飞椅">🎠</button>
+          <button type="button" id="trampoline" aria-label="玩蹦床">🤸</button>
+          <button type="button" id="track-boat" aria-label="玩海盗船">🏴‍☠️</button>
+          <button type="button" id="carousel" aria-label="玩旋转木马">🎡</button>
+          <button type="button" id="swing" aria-label="玩秋千">🎢</button>
+        </div>
+        <button type="button" id="playground-entry" class="playground-entry" aria-label="进入游乐区">🎪 游乐区</button>
+        <span class="pet-walker" id="pet-walker" hidden aria-hidden="true"><span data-art="dog"></span></span>
+        <button type="button" class="pond" id="pond" data-stage="ready" title="抛竿消耗 2 点体力">
+          <span data-art="bobber"></span><span id="pond-label">池塘钓鱼</span>
+        </button>
+        <button type="button" id="dive-fish" class="dive-fish" aria-label="潜水抓鱼">🤿 潜水抓鱼</button>
+        <div class="pond-ice" aria-hidden="true"></div>
+        <div class="weather-layer" aria-hidden="true"></div>
+        <div class="walk-marker" hidden aria-hidden="true"></div>
+        <div class="field-effect" hidden aria-hidden="true">
+          <span class="seed-grain"></span>
+          <span class="water-spray"><i></i><i></i><i></i><i></i></span>
+          <span class="fishing-line"></span>
+          <span class="cast-float" data-art="bobber"></span>
+          <img class="lifted-item" alt="">
+        </div>
+        <div class="farmer" hidden aria-hidden="true">
+          <span class="farmer-pose pose-idle" data-art="boy-idle" data-frame="idle"></span>
+          <span class="farmer-pose pose-bend" data-art="boy-bend" data-frame="bend"></span>
+          <span class="farmer-pose pose-hold" data-art="boy-hold" data-frame="hold"></span>
+          <span class="farmer-pose pose-lift" data-art="boy-lift" data-frame="lift"></span>
+          <span class="farmer-can" data-art="water"></span>
+          <span class="farmer-rod"></span>
+          <span class="player-name" hidden></span>
+        </div>
+      </div>
+      <div class="toolbox">
+        <div class="tool-heading"><strong>农具</strong><span>按 1–4 切换</span></div>
+        <div class="tools" id="tools" role="group" aria-label="选择农具"></div>
+      </div>
+      <p class="field-hint" id="field-hint"></p>
+    </section>
+    <section class="farm" id="mine-scene" aria-label="矿洞" hidden>
+      <div class="map mine-map" id="mine-map" role="region" aria-label="可行走的矿洞" aria-describedby="mine-hint" tabindex="0">
+        <div class="map-label"><span></span><span id="mine-count">可采矿脉 12 / 12</span></div>
+        <div class="mine-torch torch-left" aria-hidden="true"></div>
+        <div class="mine-torch torch-right" aria-hidden="true"></div>
+        <div id="mine-rocks" class="mine-rocks" role="group" aria-label="矿脉"></div>
+        <button type="button" id="mine-exit" class="home-exit" aria-label="走出矿洞，返回农场"><span data-art="door"></span>出洞</button>
+        <div class="walk-marker" hidden aria-hidden="true"></div>
+        <div class="field-effect" hidden aria-hidden="true">
+          <span class="mine-sparks"><i></i><i></i><i></i><i></i></span>
+          <img class="lifted-item" alt="">
+        </div>
+        <div class="farmer" hidden aria-hidden="true">
+          <span class="farmer-pose pose-idle" data-art="boy-idle" data-frame="idle"></span>
+          <span class="farmer-pose pose-bend" data-art="boy-bend" data-frame="bend"></span>
+          <span class="farmer-pose pose-lift" data-art="boy-lift" data-frame="lift"></span>
+          <span class="farmer-pick" data-art="pickaxe"></span>
+          <span class="player-name" hidden></span>
+        </div>
+      </div>
+      <p class="field-hint" id="mine-hint">点矿脉，或走近后按 E 挖矿。每次消耗 2 点体力，矿脉睡一晚就会恢复。</p>
+      <p class="field-hint" id="mine-pickaxe"></p>
+      <button type="button" class="mine-descend" id="mine-descend">继续下潜</button>
+      <p class="field-hint" id="ore-values"></p>
+    </section>
+    <section class="farm" id="home-scene" aria-label="小屋里的床和厨房" hidden>
+      <div class="map home-map" id="home-map" role="region" aria-label="可行走的小屋室内" aria-describedby="room-hint" tabindex="0">
+        <div class="room-wall" aria-hidden="true"><span class="room-window"></span><span class="room-shelf"></span></div>
+        <div class="room-rug" aria-hidden="true"></div>
+        <button type="button" id="room-bathroom" class="room-bathroom" aria-label="进入卫生间洗澡">🚿 卫生间</button>
+        <button type="button" id="room-bed" class="room-bed" aria-label="上单人床睡觉，进入下一天">
+          <span class="bed-pillow" aria-hidden="true"></span>
+          <img class="bed-sleeper" alt="">
+          <span class="bed-blanket" aria-hidden="true"></span>
+          <span class="room-sign">上床睡觉</span>
+        </button>
+        <button type="button" class="room-kitchen" data-open="kitchen" aria-label="在小屋厨房做饭">
+          <span class="stove-top" aria-hidden="true"><span data-art="pot"></span></span>
+          <span class="room-sign">厨房</span>
+        </button>
+        <button type="button" id="room-chest" class="room-chest" data-open="storage" aria-label="打开小屋储物箱">
+          <span data-art="chest"></span><span class="room-sign">储物箱</span>
+        </button>
+        <button type="button" id="room-forge" class="room-forge" data-open="forge" aria-label="使用小屋里的镐子升级机">
+          <span data-art="forge"></span><span class="room-sign">升级机</span>
+        </button>
+        <button type="button" class="room-decorate" data-open="decorate" aria-label="装饰小屋">🎨<span class="room-sign">装饰</span></button>
+        <button type="button" class="room-fishtank" data-open="fishtank" aria-label="打开鱼缸放入钓到的鱼"><span aria-hidden="true">🐟</span><span class="room-sign">鱼缸</span></button>
+        <button type="button" id="home-exit" class="home-exit" aria-label="走出小屋，返回农场">
+          <span data-art="door"></span>出门
+        </button>
+        <div class="walk-marker" hidden aria-hidden="true"></div>
+        <div class="room-night" aria-hidden="true"></div>
+        <div class="farmer" hidden aria-hidden="true">
+          <span class="farmer-pose pose-idle" data-art="boy-idle" data-frame="idle"></span>
+          <span class="player-name" hidden></span>
+        </div>
+      </div>
+      <p class="field-hint" id="room-hint">点床睡觉、点厨房做饭、点储物箱存取物品。也可以走近后按 E 操作。</p>
+    </section>
+    <aside class="sidebar" aria-label="农场等级、种子、田间手记与日期">
+      <section class="panel level-panel" aria-labelledby="level-heading">
+        <div class="panel-heading">
+          <span class="panel-icon olive" data-art="sprout"></span>
+          <h2 id="level-heading">农场等级</h2>
+          <strong id="farm-level">1 级</strong>
+        </div>
+        <p id="farm-capacity">12 块田 · 体力上限 20</p>
+        <div class="goal-heading"><strong>农场经验</strong><span id="farm-xp">0 / 30</span></div>
+        <progress id="farm-xp-progress" aria-label="升到下一级的农场经验" max="30" value="0"></progress>
+        <p id="level-hint">升到 2 级解锁玉米种子。</p>
+        <button type="button" class="transaction" id="upgrade-farm" disabled>用 80 金币升级</button>
+      </section>
+      <section class="panel seeds">
+        <div class="panel-heading"><span class="panel-icon olive" data-art="seed"></span><h2>种子袋</h2></div>
+        <div id="seeds" class="seed-list" role="group" aria-label="选择种子"></div>
+        <button type="button" class="text-button" data-open="market">去集市买种子 <span aria-hidden="true">↗</span></button>
+      </section>
+      <section class="panel journal">
+        <div class="panel-heading"><span class="panel-icon amber" data-art="journal"></span><h2>田间手记</h2></div>
+        <div class="goal">
+          <div class="goal-heading"><strong>第一篮收成</strong><span id="goal-count"></span></div>
+          <p>收获任意 3 株作物</p>
+          <progress id="goal-progress" max="3" value="0" aria-label="第一篮收成进度"></progress>
+          <button type="button" id="reward" class="reward"><span data-art="coin"></span><span id="reward-label">奖励 60 金币</span></button>
+        </div>
+      </section>
+      <section class="panel day-panel">
+        <button type="button" class="next-day" id="go-home"><span data-art="moon"></span>回小屋休息<span aria-hidden="true" class="next-arrow">→</span></button>
+        <p id="day-hint">在小屋床上睡一觉就会进入下一天。浇过水的作物会生长，喂过的动物会产奶或下蛋。</p>
+      </section>
+    </aside>
+  </main>
+  <dialog id="character-setup" aria-labelledby="character-title">
+    <div class="dialog-header">
+      <div><h2 id="character-title">选择角色性别</h2><p>角色选定后会保存，不能更改。</p></div>
+    </div>
+    <form id="character-form">
+      <fieldset class="character-options" aria-labelledby="character-title">
+        <label class="character-option">
+          <input type="radio" name="character" value="girl" required>
+          <span class="character-portrait girl-portrait" data-art="girl-idle"></span>
+          <strong>女生</strong>
+          <small>粉色头发 · 裙子</small>
+        </label>
+        <label class="character-option">
+          <input type="radio" name="character" value="boy" required>
+          <span class="character-portrait boy-portrait" data-art="boy-idle"></span>
+          <strong>男生</strong>
+          <small>蓝色头发 · 黄上衣 · 蓝裤子</small>
+        </label>
+      </fieldset>
+      <button type="submit" class="transaction character-confirm">进入农场</button>
+    </form>
+  </dialog>
+  <dialog id="facility" aria-labelledby="facility-title">
+    <div class="dialog-header">
+      <div><h2 id="facility-title"></h2><p id="facility-description"></p></div>
+      <form method="dialog"><button type="submit" class="close" aria-label="关闭">×</button></form>
+    </div>
+    <div id="facility-items" class="facility-items"></div>
+    <div class="facility-animation" id="facility-animation" hidden>
+      <div class="work-scene" aria-hidden="true">
+        <img class="work-character" alt="">
+        <img class="work-prop" alt="">
+        <img class="work-result" alt="">
+        <span class="work-grain"><i></i><i></i><i></i><i></i></span>
+        <span class="work-spoon"></span>
+        <span class="work-steam"><i></i><i></i><i></i></span>
+      </div>
+      <p id="facility-action-label" role="status"></p>
+    </div>
+  </dialog>
+  <dialog id="social" aria-labelledby="social-title">
+    <div class="dialog-header">
+      <div><h2 id="social-title">好友</h2><p id="social-description"></p></div>
+      <form method="dialog"><button type="submit" class="close" aria-label="关闭好友窗口">×</button></form>
+    </div>
+    <p class="social-notice" id="social-notice" role="status"></p>
+    <section class="social-view" id="social-offline" hidden>
+      <p>好友功能需要通过游戏服务打开。你可以带着当前进度进入联机版，也可以导出存档备用。</p>
+      <div class="social-buttons">
+        <button type="button" class="transaction" id="export-farm">导出农场存档</button>
+        <a class="social-link" id="open-online" href="http://127.0.0.1:4782/" target="_blank" rel="noopener">带上进度进入联机版 ↗</a>
+        <button type="button" class="transaction" id="retry-social" hidden>重新连接</button>
+      </div>
+    </section>
+    <section class="social-view" id="social-name" hidden>
+      <form id="profile-form" class="social-form">
+        <label for="profile-name">角色名</label>
+        <div class="social-input-row">
+          <input id="profile-name" name="name" minlength="2" maxlength="16" placeholder="取一个独一无二的名字" autocomplete="off" required>
+          <button type="submit" class="transaction">确认名字</button>
+        </div>
+        <small>名字确认后不能更改，其他玩家可以用它搜索你。</small>
+      </form>
+      <label class="save-import" for="import-farm">已有单机存档？导入农场</label>
+      <input id="import-farm" type="file" accept=".json,application/json">
+    </section>
+    <section class="social-view" id="social-friends" hidden>
+      <form id="player-search" class="social-form">
+        <label for="player-query">搜索玩家</label>
+        <div class="social-input-row">
+          <input id="player-query" name="query" maxlength="32" placeholder="输入角色名" autocomplete="off" required>
+          <button type="submit" class="transaction">搜索</button>
+        </div>
+      </form>
+      <div id="search-results" class="social-list"></div>
+      <div class="social-list-heading"><h3>好友申请</h3><button type="button" class="social-link" id="refresh-friends">刷新</button></div>
+      <div id="friend-requests" class="social-list"></div>
+      <h3>我的好友</h3>
+      <div id="friend-list" class="social-list"></div>
+      <section class="private-chat" id="private-chat" hidden>
+        <h3 id="private-chat-title">私聊</h3>
+        <div id="private-chat-log" class="private-chat-log" aria-live="polite"></div>
+        <form id="private-chat-form" class="social-form">
+          <div class="social-input-row"><input name="text" maxlength="140" placeholder="只发给这位好友…" autocomplete="off" required><button type="submit" class="transaction">发送</button></div>
+        </form>
+      </section>
+    </section>
+    <section class="social-view" id="social-visit" hidden>
+      <div class="map visit-map" id="visit-map" aria-label="好友的农场">
+        <div class="plots" id="visit-plots"></div>
+        <div id="visit-guardian" class="visit-guardian" aria-hidden="true" hidden></div>
+      </div>
+      <p id="visit-animals"></p>
+      <p id="visit-pet"></p>
+      <p>点击成熟的作物尝试偷菜。当心守田的宠物！</p>
+      <div class="social-buttons">
+        <button type="button" class="nav-button chat-toggle" aria-controls="visit-chat" aria-expanded="false">聊天</button>
+        <button type="button" class="transaction" id="leave-visit">返回好友列表</button>
+        <button type="button" class="transaction" id="gift-visit">送一份礼物</button>
+      </div>
+      <form class="chat-form" id="visit-chat" hidden>
+        <input name="message" type="text" maxlength="140" aria-label="聊天内容" placeholder="对这座农场说点什么…" autocomplete="off" required>
+        <button type="submit" class="transaction">发送</button>
+        <p class="chat-status" role="status"></p>
+      </form>
+    </section>
+    <div id="visit-bubbles" class="chat-bubbles" aria-live="polite"></div>
+  </dialog>
+  <div id="farm-bubbles" class="chat-bubbles" aria-live="polite"></div>
+  <div id="toast" class="toast" role="status"></div>
+  <footer class="footer"><span id="save-status">进度保存在此浏览器</span></footer>
+</body>
+</html>
